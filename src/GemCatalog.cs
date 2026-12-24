@@ -4,7 +4,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using UnityEngine;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal static class GemCatalog
     {
@@ -14,7 +14,11 @@ namespace PoVSpellCosmetics
             return new List<IGemCosmetic>
             {
                 new AnsweringHeatCosmetic(config, diagnostics, log, owner, povAssembly),
-                new CometCosmetic(config, diagnostics, log, owner, povAssembly)
+                new CometCosmetic(config, diagnostics, log, owner, povAssembly),
+                new SkeletonCosmetic(config, diagnostics, log, owner),
+                new CycloneCosmetic(config, diagnostics, log, owner),
+                new HydrosphereCosmetic(config, diagnostics, log, owner, povAssembly),
+                new EikthyrsSparkCosmetic(config, diagnostics, log, owner, povAssembly)
             };
         }
     }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     // Suppress visuals without disabling effect objects or gameplay scripts.
     internal sealed class VisualVisibility

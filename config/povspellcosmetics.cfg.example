@@ -1,0 +1,30 @@
+## Example only. BepInEx writes the live file to BepInEx/config/povspellcosmetics.cfg.
+## Edit the generated file with Valheim closed, then restart.
+
+[Interface]
+## Unity KeyCode name, such as F9 or F8. Use None to disable the shortcut.
+Hotkey = F9
+## 1 through 3; automatically reduced to fit small screens.
+Scale = 2
+
+[Diagnostics]
+LogEffects = true
+
+[Answering Heat]
+Celestial = true
+GroundOpacity = 80
+
+[Comet]
+Celestial = true
+
+[Summoned Skeletons]
+Celestial = false
+
+[Cyclone]
+Celestial = false
+
+[Hydrosphere]
+Celestial = false
+
+[Eikthyrs Spark]
+Celestial = false

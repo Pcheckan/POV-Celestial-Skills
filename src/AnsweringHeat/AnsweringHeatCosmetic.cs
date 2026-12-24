@@ -5,7 +5,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using UnityEngine;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal sealed class AnsweringHeatCosmetic : IGemCosmetic
     {
@@ -15,15 +15,14 @@ namespace PoVSpellCosmetics
         private const string ConfigSection = "Answering Heat";
         private const string RootName = "PT_RetortGround";
         private static readonly Vector3 Offset = Vector3.up * 0.05f;
-        private static readonly string[] Modes = { "Original", "Celestial", "Hidden" };
+        private static readonly string[] Modes = { "Original", "Celestial" };
         private readonly List<GameObject> roots = new List<GameObject>();
         private GameObject visualDriver;
-        private readonly ConfigEntry<bool> visible;
         private readonly ConfigEntry<bool> celestial;
         private readonly ConfigEntry<int> groundOpacity;
         private readonly ConfigEntry<bool> diagnostics;
         private readonly ManualLogSource log;
-        private readonly CelestialAura aura;
+        private readonly TerrainAura aura;
         private readonly AnsweringHeatState state;
         private readonly BurningVisuals burning;
         private readonly CelestialSwirls swirls;
@@ -42,20 +41,45 @@ namespace PoVSpellCosmetics
         internal AnsweringHeatCosmetic(ConfigFile config, ConfigEntry<bool> diagnostics, ManualLogSource log,
             Transform owner, Assembly povAssembly)
         {
-            visible = config.Bind(ConfigSection, "Visible", true,
-                "Show the local player's Answering Heat ring and Burning-status flames. Hiding them does not change gameplay.");
             celestial = config.Bind(ConfigSection, "Celestial", true,
                 "Replace the local ring with a full-area celestial nebula.");
             groundOpacity = config.Bind(ConfigSection, "GroundOpacity", 80,
                 new ConfigDescription("Celestial ground opacity in percent. Does not affect the character swirls.",
                     new AcceptableValueRange<int>(0, 100)));
+            MigrateVisibility(config);
             this.diagnostics = diagnostics;
             this.log = log;
             state = new AnsweringHeatState(povAssembly, log);
-            aura = new CelestialAura(owner);
+            aura = new TerrainAura(owner, CelestialTexture.Create, 32, 0.34f);
             burning = new BurningVisuals(log);
             swirls = new CelestialSwirls(owner);
             Status = "Waiting for a local ring";
+        }
+
+        private void MigrateVisibility(ConfigFile config)
+        {
+            // Retire the old key without enabling a replacement for people who chose Hidden.
+            bool saveOnChange = config.SaveOnConfigSet;
+            config.SaveOnConfigSet = false;
+            try
+            {
+                var legacy = config.Bind(ConfigSection, "Visible", true);
+                if (!legacy.Value)
+                    celestial.Value = false;
+                config.Remove(legacy.Definition);
+            }
+            finally
+            {
+                config.SaveOnConfigSet = saveOnChange;
+            }
+            config.Save();
+        }
+
+        private static float RadiusFromRing(GameObject root)
+        {
+            var lampObject = root.transform.Find("Lamp");
+            var lamp = lampObject ? lampObject.GetComponent<Light>() : null;
+            return lamp ? Mathf.Max(0f, (lamp.range - 2f) / 1.6f) : 0f;
         }
 
         public void Scan(Player player)
@@ -78,14 +102,14 @@ namespace PoVSpellCosmetics
 
         private void Observe(Player localPlayer)
         {
-            activeRadius = visible.Value && celestial.Value ? state.ActiveRadius() : 0f;
+            activeRadius = celestial.Value ? state.ActiveRadius() : 0f;
             string status;
             var candidate = FindLocalRoot(localPlayer, out status);
-            if (activeRadius == 0f && !state.Available && candidate && visible.Value && celestial.Value)
-                activeRadius = CelestialAura.RadiusFromRing(candidate);
+            if (activeRadius == 0f && !state.Available && candidate && celestial.Value)
+                activeRadius = RadiusFromRing(candidate);
 
-            bool replaceFlames = visible.Value && celestial.Value && activeRadius > 0f && swirls.Prepare();
-            bool hasFlames = burning.Observe(localPlayer, !visible.Value || replaceFlames);
+            bool replaceFlames = celestial.Value && activeRadius > 0f && swirls.Prepare();
+            bool hasFlames = burning.Observe(localPlayer, replaceFlames);
             if (!showSwirls && replaceFlames && hasFlames && diagnostics.Value)
                 log.LogInfo("Answering Heat: replacing local Burning flames with Celestial swirls.");
             showSwirls = replaceFlames && hasFlames;
@@ -118,14 +142,6 @@ namespace PoVSpellCosmetics
                 log.LogInfo(Name + " visual active: " + root.name + " #" + root.GetInstanceID());
                 log.LogInfo(VisualDiagnostics.Describe(root));
                 observed = true;
-            }
-
-            if (!visible.Value)
-            {
-                aura.Hide();
-                if (hidden == null)
-                    hidden = new VisualVisibility(root);
-                return;
             }
 
             if (celestial.Value)
@@ -174,12 +190,17 @@ namespace PoVSpellCosmetics
         public void Animate(Player player)
         {
             ReleaseIfInactive();
-            if (activeRadius > 0f && visible.Value && celestial.Value && aura.Prepare())
+            if (!celestial.Value)
+            {
+                RestoreVisibility();
+                burning.Restore();
+            }
+            if (activeRadius > 0f && celestial.Value && aura.Prepare())
                 aura.Render(player.transform.position + Offset, activeRadius, GroundOpacity / 100f, player.IsOnGround());
             else
                 aura.Hide();
 
-            if (showSwirls && visible.Value && celestial.Value)
+            if (showSwirls && celestial.Value)
                 swirls.Render(player.transform.position);
             else
                 swirls.Hide();
@@ -194,18 +215,11 @@ namespace PoVSpellCosmetics
         public void DrawSettings()
         {
             GUILayout.Label(Name);
-            int selected = !visible.Value ? 2 : celestial.Value ? 1 : 0;
-            int choice = GUILayout.Toolbar(selected, Modes, GUILayout.Height(28f));
-            if (choice != selected)
-            {
-                if (choice != 2)
-                    celestial.Value = choice == 1;
-                visible.Value = choice != 2;
-            }
+            celestial.Value = GUILayout.Toolbar(celestial.Value ? 1 : 0, Modes, GUILayout.Height(28f)) == 1;
 
             GUILayout.Space(6f);
             bool wasEnabled = GUI.enabled;
-            GUI.enabled = wasEnabled && visible.Value && celestial.Value;
+            GUI.enabled = wasEnabled && celestial.Value;
             GUILayout.Label("Ground opacity: " + GroundOpacity + "%");
             bool released = Event.current.rawType == EventType.MouseUp;
             int opacity = Mathf.RoundToInt(GUILayout.HorizontalSlider(GroundOpacity, 0f, 100f));

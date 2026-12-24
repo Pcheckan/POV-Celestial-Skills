@@ -7,13 +7,13 @@
     <JotunnDll Condition="'$(JotunnDll)' == ''">$(BepInExDir)\plugins\ValheimModding-Jotunn\Jotunn.dll</JotunnDll>
     <ManagedDir>$(ValheimDir)\valheim_Data\Managed</ManagedDir>
     <OutputPath>bin\$(Configuration)</OutputPath>
-    <OutputAssembly>$(OutputPath)\PoVSpellCosmetics.dll</OutputAssembly>
+    <OutputAssembly>$(OutputPath)\POV-Celestial-Skills.dll</OutputAssembly>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src\*.cs" />
+    <Compile Include="src\**\*.cs" />
     <Reference Include="$(ManagedDir)\mscorlib.dll;$(ManagedDir)\System.dll;$(ManagedDir)\System.Core.dll;$(ManagedDir)\netstandard.dll" />
-    <Reference Include="$(ManagedDir)\UnityEngine.dll;$(ManagedDir)\UnityEngine.CoreModule.dll;$(ManagedDir)\UnityEngine.ParticleSystemModule.dll" />
-    <Reference Include="$(ManagedDir)\assembly_valheim.dll;$(BepInExDir)\core\BepInEx.dll;$(BepInExDir)\core\0Harmony.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.dll;$(ManagedDir)\UnityEngine.CoreModule.dll;$(ManagedDir)\UnityEngine.ParticleSystemModule.dll;$(ManagedDir)\UnityEngine.AnimationModule.dll" />
+    <Reference Include="$(ManagedDir)\assembly_valheim.dll;$(ManagedDir)\SoftReferenceableAssets.dll;$(BepInExDir)\core\BepInEx.dll;$(BepInExDir)\core\0Harmony.dll" />
     <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll;$(ManagedDir)\UnityEngine.PhysicsModule.dll;$(ManagedDir)\assembly_utils.dll;$(JotunnDll)" />
   </ItemGroup>
   <Target Name="Build">

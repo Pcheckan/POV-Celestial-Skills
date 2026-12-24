@@ -1,31 +1,52 @@
-# PoVSpellCosmetics
+# POV-Celestial-Skills
 
-A standalone BepInEx 5 plugin for Valheim that replaces the local player's Answering Heat and Comet visuals. It does not change the self-ignite from Eternal Pyre, enemy ignites, combat stats, or network state.
+Celestial visuals for Path of Valheiman in Valheim. This client-side mod changes visuals, not damage, targeting, range, duration, or resource costs.
 
-## Build
+## Original vs. Celestial
 
-From the project directory in Windows PowerShell:
+Original is on the left; Celestial is on the right.
 
-```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe" .\PoVSpellCosmetics.csproj /nologo /verbosity:minimal
-```
+### Comet
 
-The project defaults to the standard Steam Valheim path and the r2modman Valheim profile named `PoV`. Override them with `/p:ValheimDir="..."` and `/p:BepInExDir="..."`. If Jötunn is in a different plugin subfolder, also pass `/p:JotunnDll="...\Jotunn.dll"`. The panel uses Jötunn (already a dependency of PoV) to block gameplay input while open. The build does not copy dependency DLLs.
+![Comet — Original vs. Celestial](https://i.imgur.com/Q7HPxhn.gif)
 
-## Install and verify
+### Answering Heat
 
-1. Copy only [PoVSpellCosmetics.dll](./bin/Release/PoVSpellCosmetics.dll) into the PoV profile's `BepInEx/plugins` folder and launch that profile with **Start modded**. An already-running session will need a restart to load the DLL.
-2. Trigger **Answering Heat** with incoming fire damage, or use your existing **Eternal Pyre** setup to keep the ring fed. The F9 panel shows whether the local ring was detected. Look for `Answering Heat visual active` and the hierarchy dump in the profile's `BepInEx/LogOutput.log`.
-3. With **Celestial** selected, stop feeding the aura. The field should persist while Answering Heat is active, but damage still requires incoming fire or ignite. Unsocket or deactivate the gem, die, or leave the world to check that the field disappears. Original still follows the original pulses.
-4. Press **F9** in-game to open or close **Spell Cosmetics**. Switch Answering Heat between **Original**, **Celestial**, and **Hidden**. Use **Ground opacity** in Celestial mode to adjust the nebula live; 0% hides the ground without affecting the character swirls. Hidden clears the ring and local Burning-status particles and disables their emission. It also hides the ring light. Burning and damage still work normally. Since the character's Burning visual is shared, this includes flames from other sources of Burning on the local player. The selection and opacity are saved to `BepInEx/config/povspellcosmetics.cfg`, where you can also change `[Interface] Hotkey`. Restart to apply manual file edits.
+![Answering Heat — Original vs. Celestial](https://i.imgur.com/N1JjGWH.gif)
 
-## Implementation notes
+### Summoned Skeletons
 
-- Built against the local Valheim **1.0.32** / Unity **6000.0.85f2**, BepInEx **5.4.23.6**, and PoV **7.6.6** install. The game log confirms detection of the live original ring. The new Celestial rendering and its behavior on uneven terrain still need an in-game pass.
-- [PoV's public API](https://valheiman.com/api) does not expose whether an existing built-in aura is active. Celestial reads the working Answering Heat node and its radius using the same read-only methods as PoV's pulse handler. This compatibility adapter is verified against PoV 7.6.6 and falls back to pulse-only Celestial if those methods are unavailable. It does not patch PoV or edit combat state.
-- In the inspected version, PoV drives a persistent `PT_RetortGround` root just above the owning player, with outer and inner flame particle copies, embers, and a `Lamp` point light. PoV sources the particles and shared materials from existing game effects (campfire, brazier, or Burning status fallback), fades the effect, clears its particles, and pools the root. The diagnostic dump records which renderers, shaders, and materials the running game actually selected.
-- The plugin finds the scene through PoV's visual driver and matches an active root to the local player's position after PoV's visual update. It skips ambiguous matches. PoV uses the same visual rig for its boss-sigil retort, so the selected mode also applies to that ring when it appears on the local player. A PoV update that changes the driver or root name or placement can prevent detection.
-- Celestial uses a terrain-sampled nebula mesh with height-aware probes for hollows and slopes. When the local character is burning and Answering Heat is active, purple and gold ribbons replace the Burning flames, independently of ground opacity. The field does not need a PoV pulse when the active-gem lookup is available. Unity resources are reused between activations and destroyed on plugin disable.
-- Answering Heat and **Comet** are registered. Comet's F9 options are **Original** and **Celestial**. Celestial replaces your next Comet cast's falling and impact visuals with a violet trail, a bright star, and a short burst of stardust. It hooks PoV 7.6.6's local visual coroutine, not its combat coroutine; an unknown hook or caster leaves the stock visual in place.
-- To add a gem, use [AnsweringHeatCosmetic](./src/AnsweringHeatCosmetic.cs) as a working example, implement [IGemCosmetic](./src/IGemCosmetic.cs), and add one entry to [GemCatalog](./src/GemCatalog.cs). The plugin schedules scans and rendering and resets modules on player change, death, and world exit. The F9 panel lists registered gems and delegates settings to the selected module.
-- Keep gem-specific PoV lookups, settings, and visual ownership inside the module. `Scan` detects effects about ten times per second; `Animate` updates live visuals each frame. `Reset` should restore any original Unity components the module modified, and `Dispose` should free only resources it owns. Finding a new gem's activation and visuals is still separate work; no placeholder gems are registered.
+![Summoned Skeletons — Original vs. Celestial](https://i.imgur.com/tej3RGq.gif)
+
+### Cyclone
+
+![Cyclone — Original vs. Celestial](https://i.imgur.com/ZnM5xDc.gif)
+
+### Eikthyr's Spark
+
+![Eikthyr's Spark — Original vs. Celestial](https://i.imgur.com/fi2OJaz.gif)
+
+### Hydrosphere
+
+![Hydrosphere — Original vs. Celestial](https://i.imgur.com/Uboev7n.gif)
+
+| Skill | Celestial look |
+| --- | --- |
+| Answering Heat | A terrain-following nebula and violet-gold swirls |
+| Comet | A falling star, glittering wake, and stardust impact |
+| Summoned Skeletons | Golden bones wrapped in soft stardust |
+| Cyclone | A purple-and-gold rim with faint inner wisps, visible only while spinning |
+| Hydrosphere | A black hole with an animated accretion disk and inward-spiraling dust |
+| Eikthyr’s Spark | Lightning travels along constellations on the opening strike and enemy-to-enemy jumps |
+
+## Install and use
+
+Install [Path of Valheiman](https://thunderstore.io/c/valheim/p/treextr/PathOfValheiman/) and its dependencies, then install this mod and launch Valheim modded. For a manual install, extract the DLL into your profile’s `BepInEx/plugins` directory.
+
+Open **F9** in-world, select an effect, and choose **Celestial**. Choose **Original** to keep the stock visuals. Answering Heat also offers a ground opacity slider in Celestial mode.
+
+BepInEx generates `BepInEx/config/povspellcosmetics.cfg` on first launch. In its `[Interface]` section, change `Hotkey = F9` to another Unity key name (for example, `F8`). The panel defaults to `Scale = 2` and shrinks to fit small screens. Restart Valheim after editing the config file. Earlier Answering Heat profiles set to Hidden migrate to Original.
+
+If you installed the earlier PoVSpellCosmetics development build, remove its DLL before installing this release. The old BepInEx plugin ID is retained so existing settings still work.
+
+Tested with Valheim **1.0.32**, Path of Valheiman **7.6.6**, and Jötunn **2.30.2**. Future PoV updates can change the visual hooks; if a cosmetic stops activating, switch it to Original and include the version and BepInEx log when reporting it.

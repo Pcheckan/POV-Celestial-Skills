@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using BepInEx.Logging;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     // The socket list is not the working aura graph. Use the same read-only lookup as
     // PoV's Answering Heat handler so granted/linked gems and deactivation agree with PoV.

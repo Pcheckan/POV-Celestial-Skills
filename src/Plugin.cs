@@ -6,11 +6,11 @@ using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using UnityEngine;
 
-[assembly: System.Reflection.AssemblyVersion("0.9.4.0")]
+[assembly: System.Reflection.AssemblyVersion("0.9.20.0")]
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
-    [BepInPlugin("povspellcosmetics", "PoVSpellCosmetics", "0.9.4")]
+    [BepInPlugin("povspellcosmetics", "POV-Celestial-Skills", "0.9.20")]
     [BepInDependency(PovPluginId, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.jotunn.jotunn", "2.30.2")]
     public sealed class Plugin : BaseUnityPlugin
@@ -32,6 +32,9 @@ namespace PoVSpellCosmetics
                 "Log observed effect activation, object hierarchy, particles, materials, and cleanup.");
             var hotkey = Config.Bind("Interface", "Hotkey", KeyCode.F9,
                 "Open or close the spell cosmetics panel while in a world.");
+            var panelScale = Config.Bind("Interface", "Scale", 2f,
+                new ConfigDescription("Spell cosmetics panel scale. The panel shrinks to fit small screens.",
+                    new AcceptableValueRange<float>(1f, 3f)));
             PluginInfo pov;
             if (!Chainloader.PluginInfos.TryGetValue(PovPluginId, out pov))
             {
@@ -43,7 +46,7 @@ namespace PoVSpellCosmetics
             if (effects.Count == 0)
                 return;
 
-            panel = new CosmeticsPanel(hotkey, effects);
+            panel = new CosmeticsPanel(hotkey, panelScale, effects);
             available = true;
             Logger.LogInfo("Registered " + effects.Count + " gem cosmetic module(s) for Path of Valheiman " + pov.Metadata.Version + ".");
         }

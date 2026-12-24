@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal sealed class CelestialSwirls
     {

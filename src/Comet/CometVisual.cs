@@ -1,8 +1,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Tile = PoVCelestialSkills.CelestialAtlas.Tile;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     // One billboard batch and one ground mesh per cast. No lights, colliders, or global RNG.
     internal sealed class CometVisual : IDisposable
@@ -14,10 +15,6 @@ namespace PoVSpellCosmetics
         private const int BurstSparks = 6;
         private const int MaxQuads = WakeMotes * 2 + ImpactDust * 2 + ImpactSparks +
             TrailCharges * (BurstSparks + 1) + 3;
-        private enum Tile { Glow, Star, Dust }
-        private const int AtlasColumns = 4;
-        private const float TileWidth = 1f / AtlasColumns;
-        internal static readonly Vector2 GlowTileCenter = new Vector2(TileWidth * 0.5f, 0.5f);
         private const float Afterglow = 1.85f;
         private static readonly Color Violet = new Color(0.34f, 0.15f, 0.73f);
         private static readonly Color Indigo = new Color(0.12f, 0.075f, 0.39f);
@@ -322,11 +319,11 @@ namespace PoVSpellCosmetics
             vertices[i + 1] = center - right + up;
             vertices[i + 2] = center + right + up;
             vertices[i + 3] = center + right - up;
-            float u = (int)tile * TileWidth;
+            float u = (int)tile * CelestialAtlas.TileWidth;
             uv[i] = new Vector2(u, 0f);
             uv[i + 1] = new Vector2(u, 1f);
-            uv[i + 2] = new Vector2(u + TileWidth, 1f);
-            uv[i + 3] = new Vector2(u + TileWidth, 0f);
+            uv[i + 2] = new Vector2(u + CelestialAtlas.TileWidth, 1f);
+            uv[i + 3] = new Vector2(u + CelestialAtlas.TileWidth, 0f);
             colors[i] = colors[i + 1] = colors[i + 2] = colors[i + 3] = color;
         }
 
@@ -350,49 +347,6 @@ namespace PoVSpellCosmetics
         {
             color.a = Mathf.Clamp01(alpha);
             return color;
-        }
-
-        internal static Texture2D CreateAtlas()
-        {
-            const int size = 64;
-            const int width = size * AtlasColumns;
-            var pixels = new Color32[width * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float px = (2f * x / (size - 1)) - 1f;
-                    float py = (2f * y / (size - 1)) - 1f;
-                    float a = Mathf.Abs(px);
-                    float b = Mathf.Abs(py);
-                    float radius = Mathf.Sqrt(a * a + b * b);
-                    float edge = Mathf.Clamp01((1f - radius) * 4f);
-                    float halo = Mathf.Exp(-5f * radius * radius) * edge;
-                    float arms = Mathf.Exp(-38f * Mathf.Min(a, b) - 3.3f * Mathf.Max(a, b));
-                    float star = Mathf.Clamp01(Mathf.Exp(-18f * radius * radius) + arms * 2.8f) * edge;
-                    pixels[y * width + x] = Fade(Color.white, halo);
-                    pixels[y * width + x + size] = Fade(Color.white, star);
-                    float billows = Puff(px + 0.35f, py + 0.14f, 7f) * 0.61f +
-                        Puff(px - 0.28f, py - 0.21f, 8f) * 0.57f +
-                        Puff(px - 0.14f, py + 0.30f, 9f) * 0.36f;
-                    float detail = 0.84f + 0.11f * Mathf.Sin(px * 31f + Mathf.Cos(py * 12f)) +
-                        0.05f * Mathf.Cos(py * 43f + px * 14f);
-                    pixels[y * width + x + 2 * size] = Fade(Color.white, billows * edge * detail);
-                }
-            }
-            var texture = new Texture2D(width, size, TextureFormat.RGBA32, false)
-            {
-                name = "Comet Glow, Twinkle and Dust",
-                wrapMode = TextureWrapMode.Clamp
-            };
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return texture;
-        }
-
-        private static float Puff(float x, float y, float falloff)
-        {
-            return Mathf.Exp(-falloff * (x * x + y * y));
         }
 
         internal void Stop()

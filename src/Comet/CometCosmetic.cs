@@ -6,7 +6,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal sealed class CometCosmetic : IGemCosmetic
     {
@@ -105,7 +105,7 @@ namespace PoVSpellCosmetics
                     Disable("The celestial shader was unavailable.");
                     return false;
                 }
-                atlas = CometVisual.CreateAtlas();
+                atlas = CelestialAtlas.Create();
                 material = new Material(shader) { name = "Celestial Comet", mainTexture = atlas };
             }
 

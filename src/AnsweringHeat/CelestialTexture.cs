@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal static class CelestialTexture
     {

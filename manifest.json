@@ -1,0 +1,11 @@
+{
+  "name": "POV_Celestial_Skills",
+  "version_number": "0.9.20",
+  "website_url": "",
+  "description": "Client-side celestial cosmetics for six Path of Valheiman effects, with per-skill controls and no gameplay changes.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2333",
+    "ValheimModding-Jotunn-2.30.2",
+    "treextr-PathOfValheiman-7.6.6"
+  ]
+}

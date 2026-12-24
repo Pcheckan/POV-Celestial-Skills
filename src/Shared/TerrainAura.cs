@@ -1,16 +1,20 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
-    internal sealed class CelestialAura
+    internal sealed class TerrainAura
     {
-        private const int Grid = 32;
-        private const int Row = Grid + 1;
+        private readonly int grid;
+        private readonly int row;
+        private readonly Func<Texture2D> createTexture;
+        private readonly float rotationSpeed;
         private readonly Transform owner;
-        private readonly Vector3[] vertices = new Vector3[Row * Row];
-        private readonly Vector2[] uv = new Vector2[Row * Row];
-        private readonly Color32[] coverage = new Color32[Row * Row];
+        private readonly Vector3[] vertices;
+        private readonly Vector2[] uv;
+        private readonly Color32[] coverage;
         private readonly int groundMask = LayerMask.GetMask("terrain", "piece", "static_solid", "Default");
         private readonly int terrainMask = LayerMask.GetMask("terrain");
         private GameObject surface;
@@ -22,9 +26,16 @@ namespace PoVSpellCosmetics
         private float lastOpacity = -1f;
         private float nextSample;
 
-        internal CelestialAura(Transform owner)
+        internal TerrainAura(Transform owner, Func<Texture2D> createTexture, int grid, float rotationSpeed)
         {
             this.owner = owner;
+            this.createTexture = createTexture;
+            this.grid = grid;
+            this.rotationSpeed = rotationSpeed;
+            row = grid + 1;
+            vertices = new Vector3[row * row];
+            uv = new Vector2[row * row];
+            coverage = new Color32[row * row];
         }
 
         internal bool Prepare()
@@ -60,13 +71,13 @@ namespace PoVSpellCosmetics
                 lastRadius = radius;
                 nextSample = now + 0.06f;
             }
-            float angle = now * 0.34f;
+            float angle = now * rotationSpeed;
             float sin = Mathf.Sin(angle);
             float cos = Mathf.Cos(angle);
             for (int i = 0; i < uv.Length; i++)
             {
-                float x = (float)(i % Row) / Grid - 0.5f;
-                float y = (float)(i / Row) / Grid - 0.5f;
+                float x = (float)(i % row) / grid - 0.5f;
+                float y = (float)(i / row) / grid - 0.5f;
                 uv[i] = new Vector2(0.5f + x * cos - y * sin, 0.5f + x * sin + y * cos);
             }
             mesh.uv = uv;
@@ -91,13 +102,6 @@ namespace PoVSpellCosmetics
             return playerCenter;
         }
 
-        internal static float RadiusFromRing(GameObject root)
-        {
-            var lampObject = root.transform.Find("Lamp");
-            var lamp = lampObject ? lampObject.GetComponent<Light>() : null;
-            return lamp ? Mathf.Max(0f, (lamp.range - 2f) / 1.6f) : 0f;
-        }
-
         private bool CreateSurface()
         {
             // Alpha blending matters: an additive flame shader cannot render dark nebula lanes.
@@ -105,31 +109,31 @@ namespace PoVSpellCosmetics
             if (!shader || !shader.isSupported)
                 return false;
 
-            surface = new GameObject("PoVSpellCosmetics Celestial Aura");
+            surface = new GameObject("POV-Celestial-Skills Celestial Aura");
             surface.SetActive(false);
             surface.transform.SetParent(owner, false);
             mesh = new Mesh { name = "Celestial Ground" };
             mesh.MarkDynamic();
             mesh.vertices = vertices;
 
-            var indices = new int[Grid * Grid * 6];
+            var indices = new int[grid * grid * 6];
             int index = 0;
-            for (int y = 0; y < Grid; y++)
+            for (int y = 0; y < grid; y++)
             {
-                for (int x = 0; x < Grid; x++)
+                for (int x = 0; x < grid; x++)
                 {
-                    int corner = y * Row + x;
+                    int corner = y * row + x;
                     indices[index++] = corner;
-                    indices[index++] = corner + Row;
+                    indices[index++] = corner + row;
                     indices[index++] = corner + 1;
                     indices[index++] = corner + 1;
-                    indices[index++] = corner + Row;
-                    indices[index++] = corner + Row + 1;
+                    indices[index++] = corner + row;
+                    indices[index++] = corner + row + 1;
                 }
             }
             mesh.triangles = indices;
 
-            texture = CelestialTexture.Create();
+            texture = createTexture();
             material = new Material(shader) { name = "Celestial Nebula", mainTexture = texture };
             material.renderQueue = (int)RenderQueue.Transparent;
             surface.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -148,8 +152,8 @@ namespace PoVSpellCosmetics
             var heightmap = Heightmap.FindHeightmap(center);
             for (int i = 0; i < vertices.Length; i++)
             {
-                float x = 2f * (i % Row) / Grid - 1f;
-                float z = 2f * (i / Row) / Grid - 1f;
+                float x = 2f * (i % row) / grid - 1f;
+                float z = 2f * (i / row) / grid - 1f;
                 var offset = new Vector3(x * extent, 0f, z * extent);
                 RaycastHit hit;
                 bool hasGround = SampleGround(center + offset, heightmap, out hit);

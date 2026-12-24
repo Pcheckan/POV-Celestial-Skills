@@ -1,7 +1,7 @@
 using System.Text;
 using UnityEngine;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal static class VisualDiagnostics
     {

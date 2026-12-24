@@ -1,6 +1,6 @@
 using System;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal interface IGemCosmetic : IDisposable
     {

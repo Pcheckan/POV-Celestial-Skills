@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace PoVSpellCosmetics
+namespace PoVCelestialSkills
 {
     internal sealed class CometCrater : IDisposable
     {
@@ -37,7 +37,7 @@ namespace PoVSpellCosmetics
             colors = new Color32[vertices.Length];
             var uv = new Vector2[vertices.Length];
             for (int i = 0; i < uv.Length; i++)
-                uv[i] = CometVisual.GlowTileCenter;
+                uv[i] = CelestialAtlas.GlowTileCenter;
             mesh.uv = uv;
             var triangles = new int[Segments * (3 + (Bands.Length - 2) * 6)];
             int next = 0;
