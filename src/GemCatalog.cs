@@ -13,7 +13,8 @@ namespace PoVSpellCosmetics
         {
             return new List<IGemCosmetic>
             {
-                new AnsweringHeatCosmetic(config, diagnostics, log, owner, povAssembly)
+                new AnsweringHeatCosmetic(config, diagnostics, log, owner, povAssembly),
+                new CometCosmetic(config, diagnostics, log, owner, povAssembly)
             };
         }
     }

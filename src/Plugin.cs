@@ -6,11 +6,11 @@ using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using UnityEngine;
 
-[assembly: System.Reflection.AssemblyVersion("0.8.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.9.4.0")]
 
 namespace PoVSpellCosmetics
 {
-    [BepInPlugin("povspellcosmetics", "PoVSpellCosmetics", "0.8.0")]
+    [BepInPlugin("povspellcosmetics", "PoVSpellCosmetics", "0.9.4")]
     [BepInDependency(PovPluginId, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.jotunn.jotunn", "2.30.2")]
     public sealed class Plugin : BaseUnityPlugin
@@ -130,10 +130,15 @@ namespace PoVSpellCosmetics
                 StopCoroutine(observation);
             observation = null;
             ReleaseEffects("plugin disabled");
-            foreach (var effect in effects)
-                effect.Dispose();
             lastPlayer = null;
             nextScan = 0f;
+        }
+
+        private void OnDestroy()
+        {
+            // Disable may be temporary: keep pooled visuals and registered hooks until teardown.
+            foreach (var effect in effects)
+                effect.Dispose();
         }
 
         private void ReleaseEffects(string reason)
