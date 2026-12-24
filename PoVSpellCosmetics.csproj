@@ -1,0 +1,26 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Compile against the game's Mono assemblies, not the desktop .NET reference assemblies. -->
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <ValheimDir Condition="'$(ValheimDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Valheim</ValheimDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(APPDATA)\r2modmanPlus-local\Valheim\profiles\PoV\BepInEx</BepInExDir>
+    <JotunnDll Condition="'$(JotunnDll)' == ''">$(BepInExDir)\plugins\ValheimModding-Jotunn\Jotunn.dll</JotunnDll>
+    <ManagedDir>$(ValheimDir)\valheim_Data\Managed</ManagedDir>
+    <OutputPath>bin\$(Configuration)</OutputPath>
+    <OutputAssembly>$(OutputPath)\PoVSpellCosmetics.dll</OutputAssembly>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <Reference Include="$(ManagedDir)\mscorlib.dll;$(ManagedDir)\System.dll;$(ManagedDir)\System.Core.dll;$(ManagedDir)\netstandard.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.dll;$(ManagedDir)\UnityEngine.CoreModule.dll;$(ManagedDir)\UnityEngine.ParticleSystemModule.dll" />
+    <Reference Include="$(ManagedDir)\assembly_valheim.dll;$(BepInExDir)\core\BepInEx.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll;$(ManagedDir)\UnityEngine.PhysicsModule.dll;$(ManagedDir)\assembly_utils.dll;$(JotunnDll)" />
+  </ItemGroup>
+  <Target Name="Build">
+    <Error Condition="!Exists('%(Reference.Identity)')" Text="Missing assembly: %(Reference.Identity). Set ValheimDir, BepInExDir, or PovDll to match your installation." />
+    <MakeDir Directories="$(OutputPath)" />
+    <Csc Sources="@(Compile)" References="@(Reference)" OutputAssembly="$(OutputAssembly)"
+         TargetType="library" LangVersion="5" NoConfig="true" NoStandardLib="true"
+         Optimize="true" TreatWarningsAsErrors="true" />
+  </Target>
+</Project>
